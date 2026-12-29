@@ -235,6 +235,30 @@ class ImportOtWizard(models.TransientModel):
     product_type = fields.Selection(selection_add=BEANS, ondelete=WIZARD_ONDELETE)
 
 
+class PottingOtHistoricalRegularization(models.Model):
+    """Reprise d'un OT historique : la CV saisie peut porter sur des fèves
+    (même liste que la CV, « Tous produits » en dernier)."""
+    _name = 'potting.ot.historical.regularization'
+    _inherit = ['potting.ot.historical.regularization',
+                'cocoa.bean.export.product.type.mixin']
+    _bean_product_type_fields = ('cv_product_type',)
+
+    cv_product_type = fields.Selection(
+        selection_add=[(PRODUCT_TYPE, "Fèves de cacao"), ('all',)],
+        ondelete=ONDELETE)
+
+
+class PottingOtProductionProgress(models.Model):
+    """Avancement de la production des OT (vue SQL, lecture seule) : un OT
+    de fèves y garde son libellé."""
+    _name = 'potting.ot.production.progress'
+    _inherit = ['potting.ot.production.progress',
+                'cocoa.bean.export.product.type.mixin']
+
+    product_type = fields.Selection(
+        selection_add=BEANS, ondelete={PRODUCT_TYPE: 'set null'})
+
+
 class PdgExportReportWizard(models.TransientModel):
     _name = 'potting.pdg.export.report.wizard'
     _inherit = ['potting.pdg.export.report.wizard', 'cocoa.bean.export.product.type.mixin']
